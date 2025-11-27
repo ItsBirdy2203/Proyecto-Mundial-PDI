@@ -1,0 +1,344 @@
+/* Importamos fuente elegante 'Montserrat' */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600&display=swap');
+
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden; /* Evita scroll en la pantalla de inicio */
+    background-color: #000;
+}
+
+/* --- HERO SECTION (La imagen de fondo) --- */
+.hero-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    /* Aquí va tu imagen con un filtro oscuro encima para que el texto resalte */
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.7)), 
+                url('assets/targets/img-originales/image_cebae8.jpg'); /* ASEGURA QUE ESTA RUTA SEA LA DE TU IMAGEN */
+    background-size: cover;
+    background-position: center;
+}
+
+/* --- TEXTOS --- */
+.hero-content {
+    margin-bottom: 80px; /* Espacio para no chocar con los botones */
+    padding: 20px;
+    animation: fadeIn 1.5s ease-out;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    font-weight: 300;
+    margin-top: 15px;
+    opacity: 0.9;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+}
+
+/* --- DOCK DE BOTONES (Barra flotante inferior) --- */
+.nav-dock {
+    position: absolute;
+    bottom: 40px;
+    display: flex;
+    gap: 20px;
+    padding: 15px 30px;
+    border-radius: 20px;
+    /* Efecto Glassmorphism (Vidrio) */
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    animation: slideUp 1s ease-out;
+    z-index: 9999
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    width: 90px;
+}
+
+.nav-btn i {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+/* Botón principal (Cámara) destacado */
+.nav-btn.primary {
+    background: rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-5px);
+    text-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+
+/* --- RESPONSIVE (Móvil) --- */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.2rem;
+    }
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+    .nav-dock {
+        bottom: 20px;
+        padding: 10px;
+        width: 90%; /* Que ocupe casi todo el ancho */
+        justify-content: space-around;
+        gap: 5px;
+    }
+    .nav-btn {
+        width: auto;
+        font-size: 0.75rem;
+        padding: 8px;
+    }
+    .nav-btn i {
+        font-size: 1.2rem;
+    }
+}
+
+/* Animaciones de entrada */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- CLASES DE UTILIDAD PARA LOS PANELES (No tocar) --- */
+/* Estas son necesarias para que tus cuadros de info sigan viéndose bien */
+.info-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    max-width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    color: black;
+    text-align: center;
+    z-index: 200;
+}
+.ar-ui-element { display: none; } /* Clases auxiliares */
+
+/* --- ESTILOS DE LA VISTA CÁMARA (AR) --- */
+
+/* Contenedor principal que flota sobre la cámara */
+.ar-ui-container {
+    display: none; /* Oculto al inicio */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none; /* Deja pasar los clics a los modelos 3D */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Barra superior con gradiente suave para que se lea el texto */
+.ar-header-bar {
+    pointer-events: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    padding-top: 40px; /* Espacio extra para notch de celulares */
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+}
+
+.ar-title {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    margin: 0;
+}
+
+/* Botón "Salir" estilo Glassmorphism Rojo */
+.btn-exit {
+    background: rgba(255, 59, 48, 0.25); /* Rojo translúcido */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 59, 48, 0.4);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-exit:active {
+    transform: scale(0.95);
+    background: rgba(255, 59, 48, 0.5);
+}
+
+/* Guía visual central (cuadro de escaneo) */
+.scan-guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    height: 280px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.2); /* Oscurece el resto */
+    pointer-events: none;
+}
+
+.scan-guide::after {
+    content: "Enfoca una bandera";
+    position: absolute;
+    bottom: -40px;
+    width: 100%;
+    text-align: center;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Botón de acción flotante (Animar) */
+.ar-action-btn {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 12px 30px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: 40px;
+    align-self: center; /* Lo centra horizontalmente */
+    display: none; /* Se oculta hasta que detecta algo */
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* --- TARJETA DE DATOS CURIOSOS (Flotante a la derecha) --- */
+.fact-card {
+    position: absolute;
+    top: 20%;
+    right: 20px;
+    width: 220px;
+    padding: 20px;
+    
+    /* Estilo Glassmorphism (Igual que tu menú) */
+    background: rgba(0, 0, 0, 0.6); /* Un poco más oscuro para leer letras */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    display: none; /* Oculto por defecto */
+    animation: fadeInRight 0.5s ease-out;
+}
+
+.fact-title {
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    color: #4facfe; /* Azulito neón para resaltar */
+    text-transform: uppercase;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 5px;
+}
+
+.fact-text {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* --- BOTÓN DE ANIMAR (Flotante abajo) --- */
+.animate-btn-container {
+    position: absolute;
+    bottom: 100px; /* Arriba del menú principal */
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none; /* Para que no bloquee clics a los lados */
+}
+
+.btn-animate {
+    pointer-events: auto;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 50px;
+    font-weight: bold;
+    font-family: 'Montserrat', sans-serif;
+    box-shadow: 0 4px 15px rgba(118, 75, 162, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+    display: none; /* Oculto hasta que detecte algo */
+}
+
+.btn-animate:active {
+    transform: scale(0.95);
+}
+
+@keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Expe-Mundial 2026</title>
+    
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.0.0/dist/aframe-extras.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="intro" class="hero-container">
+        
+        <div class="hero-content">
+            <h1 class="hero-title">MUNDIAL<br>2026</h1>
+            <p class="hero-subtitle">
+                Vive la pasión del fútbol como nunca antes.<br>
+                Realidad Aumentada, estadísticas y emociones en tus manos.
+            </p>
+        </div>
+
+
+ <div class="hero-content">
+  <p class="hero-subtitle">
+                      La Copa Mundial de la FIFA 2026 será un gran evento, con partidos en tres países: Estados Unidos, Canadá y México. Por primera vez, 48 equipos competirán por el trofeo más preciado del fútbol mundial.
+
+            </p>
+ </div>
+        
+
+        
+
+        <nav class="nav-dock">
+            <button class="nav-btn primary" id="startBtn">
+                <i class="fas fa-camera"></i>
+                <span>Escanear</span>
+            </button>
+            
+            <button class="nav-btn" onclick="showStats()">
+                <i class="fas fa-chart-line"></i>
+                <span>Datos</span>
+            </button>
+            
+            <button class="nav-btn" onclick="showTrivia()">
+                <i class="fas fa-question-circle"></i>
+                <span>Trivia</span>
+            </button>
+            
+            <button class="nav-btn" onclick="showVideo()">
+                <i class="fas fa-play-circle"></i>
+                <span>Video</span>
+            </button>
+        </nav>
+    </div>
+
+   <div id="ar-ui-layer" class="ar-ui-container" style="display:none;">
+        
+        <div class="ar-header-bar">
+            <h3 class="ar-title">Modo Exploración</h3>
+            <button id="backBtn" class="btn-exit">
+                <i class="fas fa-times"></i> Salir
+            </button> 
+        </div>
+
+        <div class="scan-guide"></div>
+
+        <div id="factCard" class="fact-card">
+            <h3 id="factTitle" class="fact-title">País</h3>
+            <p id="factText" class="fact-text">Cargando datos...</p>
+        </div>
+
+    
+        
+    </div>
+
+    <div id="infoBox" class="info-box" style="display:none;"></div>
+    <div id="statsBox" class="info-box" style="display:none;"></div>
+    
+    <div id="triviaBox" class="info-box" style="display:none;">
+        <h3 style="margin-top:0;">Trivia Mundialista</h3>
+        <p id="triviaQuestion" style="font-size: 1.2rem; margin: 20px 0;"></p>
+        <div id="triviaOptions" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <p id="triviaResult" style="font-weight: bold; margin-top: 15px;"></p>
+        <button onclick="document.getElementById('triviaBox').style.display='none'" style="margin-top:20px; padding:10px; border:none; background:#333; color:white; border-radius:5px;">Cerrar</button>
+    </div>
+    
+    <div id="videoBox" class="info-box" style="display:none; background: black; padding: 10px;">
+        <video id="videoPlayer" controls style="width:100%; border-radius:10px;"></video>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+            <button class="nav-btn" onclick="togglePlayPause()"><i class="fas fa-play"></i></button>
+            <button class="nav-btn" onclick="closeVideo()"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <div id="ar-container" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden;">
+        <a-scene mindar-image="imageTargetSrc: assets/targets/targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.1; filterBeta: 10;" 
+         color-space="sRGB" 
+         renderer="colorManagement: true, physicallyCorrectLights" 
+         vr-mode-ui="enabled: false"
+         device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+        <a-asset-item id="model-mexico" src="assets/modelos/mexico/scene.glb"></a-asset-item>
+        <a-asset-item id="model-uzbe" src="assets/modelos/uzbe/scene.glb"></a-asset-item>
+        <a-asset-item id="model-uru" src="assets/modelos/Uru/scene.glb"></a-asset-item>
+        <a-asset-item id="model-nz" src="assets/modelos/NZ/NZ.gltf"></a-asset-item>
+        <a-asset-item id="model-canada" src="assets/modelos/moose/scene.bin"></a-asset-item>
+        <a-asset-item id="model-argentina" src="assets/modelos/mate/scene.glb"></a-asset-item>
+        <a-asset-item id="model-iran" src="assets/modelos/iran/scene.glb"></a-asset-item>
+        <a-asset-item id="model-ecuador" src="assets/modelos/flag/scene.glb"></a-asset-item>
+        <a-asset-item id="model-usa" src="assets/modelos/eagle/scene.glb"></a-asset-item>
+        <a-asset-item id="model-corea" src="assets/modelos/coreaS/coreaS.glb"></a-asset-item>
+        <a-asset-item id="model-colombia" src="assets/modelos/colombia/scene.gltf"></a-asset-item>
+        <a-asset-item id="model-brasil" src="assets/modelos/brasilao/cristeredenter.glb"></a-asset-item>
+        <a-asset-item id="model-australia" src="assets/modelos/austria/austria.glb"></a-asset-item>
+        <a-asset-item id="model-tunez" src="assets/modelos/tunez/scene.glb"></a-asset-item>
+        <a-asset-item id="model-para" src="assets/modelos/para/scene.glb"></a-asset-item>
+      
+        
+
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-light type="ambient" intensity="1"></a-light>
+    <a-light type="directional" position="0.5 1 1" intensity="1.5" castShadow="true"></a-light>
+
+
+
+    <a-entity mindar-image-target="targetIndex: 13" data-country="Argentina">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-argentina" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="7 7 7"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 14" data-country="Argentina2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-argentina" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="7 7 7"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+<a-entity mindar-image-target="targetIndex: 5" data-country="Australia">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-australia" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 6" data-country="Australia2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-australia" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 7" data-country="brasilao">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-brasil" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.025 0.025 0.025"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 8" data-country="brasilao">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-brasil" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.025 0.025 0.025"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 15" data-country="canada">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-canada" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.05 0.05 0.05"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 16" data-country="canada2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-canada" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.05 0.05 0.05"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 25" data-country="coreaS">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-corea" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+
+    <a-entity mindar-image-target="targetIndex: 26" data-country="coreaS">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-corea" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 23" data-country="Ecuador">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-ecuador" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 24" data-country="Ecuador2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-ecuador" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 3" data-country="estados unidos">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-usa" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 9" data-country="IRAN">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-iran" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 10" data-country="IRAN2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-iran" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    
+
+    <a-entity mindar-image-target="targetIndex: 0" data-country="mexico">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-mexico" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 1" data-country="mexico2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-mexico" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 2" data-country="mexico3">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-mexico" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 22" data-country="NuevaZelanda2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-nz" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 31" data-country="paraguay">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-para" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 35" data-country="tunez">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-tunez" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 36" data-country="tunez2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-tunez" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 30" data-country="uruguay2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-uru" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 4" data-country="usa2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-usa" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 17" data-country="Uzbekistan">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-uzbe" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+    <a-entity mindar-image-target="targetIndex: 18" data-country="Uzbekistan2">
+        <a-entity class="model-wrapper">
+            
+            <a-gltf-model src="#model-uzbe" 
+                          rotation="0 0 0" 
+                          position="0 0 0" 
+                          scale="0.15 0.15 0.15"> 
+            </a-gltf-model>
+        </a-entity>
+    </a-entity>
+
+</a-scene>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
